@@ -1,7 +1,7 @@
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import jwt, JWTError
-from app.services.authService import SECRET_KEY, ALGORITHM
+from app.core.segurity import SECRET_KEY, ALGORITHM
 
 security = HTTPBearer()
 

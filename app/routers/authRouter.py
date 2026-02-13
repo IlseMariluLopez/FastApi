@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from jose import jwt
 from datetime import datetime, timedelta
+from app.core.segurity import SECRET_KEY, ALGORITHM
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -10,9 +11,6 @@ USUARIO = {
     "username": "admin",
     "password": "1234"
 }
-
-SECRET_KEY = "mi_clave_super_secreta"
-ALGORITHM = "HS256"
 
 class LoginRequest(BaseModel):
     username: str

@@ -26,13 +26,13 @@ def create_order(order: OrderCreate, db: Session = Depends(get_db)):
 
 # GET ALL
 @router.get("/", response_model=List[OrderResponse])
-def get_orders(db: Session = Depends(get_db)):
+def orders(db: Session = Depends(get_db)):
     return db.query(Order).all()
 
 
 # GET ONE
 @router.get("/{order_id}", response_model=OrderResponse)
-def get_order(order_id: int, db: Session = Depends(get_db)):
+def order(order_id: int, db: Session = Depends(get_db)):
     order = db.query(Order).filter(Order.id == order_id).first()
 
     if not order:
