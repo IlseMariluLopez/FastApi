@@ -1,3 +1,4 @@
+
 def obtener_token(client):
 
     response = client.post(

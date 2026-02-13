@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from jose import jwt
 from datetime import datetime, timedelta
 from app.core.segurity import SECRET_KEY, ALGORITHM
+from datetime import datetime, timedelta, UTC
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -24,7 +25,8 @@ def login(data: LoginRequest):
 
     token_data = {
         "sub": data.username,
-        "exp": datetime.utcnow() + timedelta(hours=1)
+        "exp": datetime.now(UTC) + timedelta(hours=1)
+
     }
 
     token = jwt.encode(token_data, SECRET_KEY, algorithm=ALGORITHM)
