@@ -1,14 +1,15 @@
 from fastapi import FastAPI
-from app.database import Base, engine
-from app.models import orderModel, userModels
+
+# imports de routers
 from app.routers import ordersRouter
-
-
-orderModel.Base.metadata.create_all(bind=engine)
+from app.routers import authRouter
 
 app = FastAPI()
 
+# aquí van los routers
+app.include_router(authRouter.router)
 app.include_router(ordersRouter.router)
+
 
 @app.get("/")
 def root():

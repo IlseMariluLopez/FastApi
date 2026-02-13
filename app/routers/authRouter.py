@@ -1,16 +1,37 @@
 from fastapi import APIRouter, HTTPException
-from app.services.authService import crear_token
+from pydantic import BaseModel
+from jose import jwt
+from datetime import datetime, timedelta
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
+#  laboratorio → usuario fake
+USUARIO = {
+    "username": "admin",
+    "password": "1234"
+}
+
+SECRET_KEY = "mi_clave_super_secreta"
+ALGORITHM = "HS256"
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
 
 @router.post("/login")
-def login(username: str, password: str):
+def login(data: LoginRequest):
 
-    # login fake solo laboratorio
-    if username != "admin" or password != "1234":
-        raise HTTPException(status_code=401, detail="Credenciales inválidas")
+    if data.username != USUARIO["username"] or data.password != USUARIO["password"]:
+        raise HTTPException(status_code=401, detail="Credenciales incorrectas")
 
-    token = crear_token({"sub": username})
+    token_data = {
+        "sub": data.username,
+        "exp": datetime.utcnow() + timedelta(hours=1)
+    }
 
-    return {"access_token": token, "token_type": "bearer"}
+    token = jwt.encode(token_data, SECRET_KEY, algorithm=ALGORITHM)
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }

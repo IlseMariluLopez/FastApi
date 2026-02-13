@@ -5,7 +5,7 @@ from typing import List
 from app.schemas.orderSchema import OrderCreate, OrderResponse
 from app.models.orderModel import Order
 from app.database import get_db
-from app.dependencies.authDependencie import verificar_token
+from app.dependencies.authDependency import verificar_token
 
 router = APIRouter(
     prefix="/orders",
