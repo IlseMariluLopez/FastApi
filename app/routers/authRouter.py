@@ -1,9 +1,8 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from jose import jwt
-from datetime import datetime, timedelta
-from app.core.segurity import SECRET_KEY, ALGORITHM
 from datetime import datetime, timedelta, UTC
+from app.core.segurity import SECRET_KEY, ALGORITHM
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
