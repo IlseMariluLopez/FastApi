@@ -1,19 +1,17 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from app.database import SessionLocal
-from app.models.orderModel import Order
+from typing import List
+
 from app.schemas.orderSchema import OrderCreate, OrderResponse
+from app.models.orderModel import Order
+from app.database import get_db
+from app.dependencies.authDependencie import verificar_token
 
-router = APIRouter(prefix="/orders", tags=["Orders"])
-
-
-# dependencia DB
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+router = APIRouter(
+    prefix="/orders",
+    tags=["Orders"],
+    dependencies=[Depends(verificar_token)],  #
+)
 
 
 # CREATE
@@ -26,23 +24,48 @@ def create_order(order: OrderCreate, db: Session = Depends(get_db)):
     return new_order
 
 
-# READ ALL
-@router.get("/", response_model=list[OrderResponse])
+# GET ALL
+@router.get("/", response_model=List[OrderResponse])
 def get_orders(db: Session = Depends(get_db)):
     return db.query(Order).all()
 
 
-# READ ONE
+# GET ONE
 @router.get("/{order_id}", response_model=OrderResponse)
 def get_order(order_id: int, db: Session = Depends(get_db)):
-    return db.query(Order).filter(Order.id == order_id).first()
+    order = db.query(Order).filter(Order.id == order_id).first()
+
+    if not order:
+        raise HTTPException(status_code=404, detail="Order no encontrada")
+
+    return order
+
+
+# UPDATE
+@router.put("/{order_id}", response_model=OrderResponse)
+def update_order(order_id: int, data: OrderCreate, db: Session = Depends(get_db)):
+    order = db.query(Order).filter(Order.id == order_id).first()
+
+    if not order:
+        raise HTTPException(status_code=404, detail="Order no encontrada")
+
+    for key, value in data.model_dump().items():
+        setattr(order, key, value)
+
+    db.commit()
+    db.refresh(order)
+    return order
 
 
 # DELETE
 @router.delete("/{order_id}")
 def delete_order(order_id: int, db: Session = Depends(get_db)):
     order = db.query(Order).filter(Order.id == order_id).first()
-    if order:
-        db.delete(order)
-        db.commit()
-    return {"message": "order eliminada"}
+
+    if not order:
+        raise HTTPException(status_code=404, detail="Order no encontrada")
+
+    db.delete(order)
+    db.commit()
+
+    return {"message": "Order eliminada correctamente"}
